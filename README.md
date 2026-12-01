@@ -17,18 +17,18 @@ repo_gpgcheck=0
 EOF
 ```
 
-Install the COSMIC package:
+Install the wallpaper package:
 
 ```sh
-sudo dnf install dlinesos-wallpapers-cosmic
+sudo dnf install dlinesos-wallpapers
 ```
 
-The package installs images together under `/usr/share/backgrounds/dlinesos`, which COSMIC includes in its wallpaper browser. The COSMIC package also exposes the HEIC wallpaper with a `.heif` extension so it appears in COSMIC's image picker.
+The package installs images together under `/usr/share/backgrounds/dlinesos`, which COSMIC includes in its wallpaper browser. The HEIC wallpaper is installed with a `.heif` extension so it appears in COSMIC's image picker.
 
 To receive future collection updates:
 
 ```sh
-sudo dnf upgrade dlinesos-wallpapers-cosmic
+sudo dnf upgrade dlinesos-wallpapers
 ```
 
 > **Note:** Fedora RPMs and repository metadata are currently unsigned. Only add this repository if you trust this project.
@@ -75,7 +75,7 @@ makepkg -si
 
 ### openSUSE (Untested yet)
 
-Use the Fedora RPM repository with Zypper. Its metadata and RPMs are unsigned, and this command disables GPG checks; only use it if you trust this project. The general-purpose package installs wallpapers under `/usr/share/wallpapers/dlinesos`:
+Use the Fedora RPM repository with Zypper. Its metadata and RPMs are unsigned, and this command disables GPG checks; only use it if you trust this project. The package installs wallpapers under `/usr/share/backgrounds/dlinesos`:
 
 ```sh
 sudo zypper addrepo --refresh --no-gpgcheck \
@@ -84,7 +84,7 @@ sudo zypper refresh
 sudo zypper install dlinesos-wallpapers
 ```
 
-On COSMIC, select `/usr/share/wallpapers/dlinesos` in the folder picker to view these images.
+On COSMIC, select `/usr/share/backgrounds/dlinesos` in the folder picker to view these images.
 
 ### Other distributions (Untested yet)
 
