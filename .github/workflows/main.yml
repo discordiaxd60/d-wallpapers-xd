@@ -109,6 +109,10 @@ jobs:
             --define "_topdir $HOME/rpmbuild" \
             --define "release_number $GITHUB_RUN_NUMBER" \
             packaging/dlinesos-wallpapers.spec
+          rpmbuild -bb \
+            --define "_topdir $HOME/rpmbuild" \
+            --define "release_number $GITHUB_RUN_NUMBER" \
+            packaging/dlinesos-wallpapers-cosmic.spec
 
           mkdir -p public/fedora
           find "$HOME/rpmbuild/RPMS" -name '*.rpm' -exec cp {} public/fedora/ \;
@@ -117,6 +121,20 @@ jobs:
             echo "RPM package unexpectedly contains wallpaper metadata."
             exit 1
           fi
+          cosmic_rpm=$(printf '%s\n' public/fedora/dlinesos-wallpapers-cosmic-*.rpm)
+          test -f "$cosmic_rpm"
+          rpm -qlp "$cosmic_rpm" \
+            | grep -Fx '/usr/share/backgrounds/dlinesos/BurnedLend.heif' >/dev/null
+          if rpm -qlp "$cosmic_rpm" | grep -E '\.heic$'; then
+            echo "COSMIC package contains an unsupported .heic filename."
+            exit 1
+          fi
+          source_image_count=$(find src-wallpapers -maxdepth 1 -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' \) \
+            | wc -l)
+          package_image_count=$(rpm -qlp "$cosmic_rpm" \
+            | awk '/^\/usr\/share\/backgrounds\/dlinesos\/[^/]+\.(jpg|jpeg|png|heif)$/ { count++ } END { print count+0 }')
+          test "$source_image_count" -eq "$package_image_count"
           test -s public/fedora/repodata/repomd.xml
 
       - name: Upload artifact for GitHub Pages
