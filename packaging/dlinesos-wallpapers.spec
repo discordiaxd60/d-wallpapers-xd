@@ -5,7 +5,6 @@ Summary:        Official wallpapers for D-LinesOS-XD
 License:        GPL-3.0-only
 BuildArch:      noarch
 Source0:        %{name}-%{version}.tar.gz
-BuildRequires:  python3
 Obsoletes:      dlinesos-wallpapers-cosmic < %{version}-%{release}
 
 %description
