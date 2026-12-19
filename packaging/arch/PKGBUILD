@@ -5,7 +5,7 @@ pkgdesc='Official D-LinesOS-XD wallpaper collection'
 arch=('any')
 url='https://github.com/discordiaxd60/d-wallpapers-xd'
 license=('GPL-3.0-only')
-makedepends=('git' 'python')
+makedepends=('git')
 source=("d-wallpapers-xd::git+https://github.com/discordiaxd60/d-wallpapers-xd.git#branch=main")
 sha256sums=('SKIP')
 
@@ -22,11 +22,6 @@ package() {
     [ -f "$wallpaper" ] || continue
     mv "$wallpaper" "${wallpaper%.heic}.heif"
   done
-  python "$source_dir/scripts/install_desktop_integrations.py" \
-    --wallpaper-dir "$pkgdir/usr/share/backgrounds/dlinesos" \
-    --install-path /usr/share/backgrounds/dlinesos \
-    --kde-root "$pkgdir/usr/share/wallpapers" \
-    --desktop-data-root "$pkgdir/usr/share"
   install -Dm644 "$source_dir/LICENSE" \
     "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
