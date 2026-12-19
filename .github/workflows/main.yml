@@ -31,27 +31,39 @@ jobs:
             > "$RUNNER_TEMP/wallpaper-install-test/metadata.desktop"
           printf '{\n  "schema_version": 1,\n  "images": [\n' \
             > "$RUNNER_TEMP/wallpaper-install-test/catalog.json"
-          for package_root in \
-            "$RUNNER_TEMP" \
-            "$RUNNER_TEMP/wallpaper-install-test-kde"
-          do
-            package_dir="$package_root/dlinesos-old-test"
-            mkdir -p "$package_dir"
-            printf '{\n  "KPackageStructure": "Wallpaper/Images",\n  "KPlugin": {\n    "Id": "dlinesos-old-test",\n' \
-              > "$package_dir/metadata.json"
-          done
           sh scripts/install-wallpapers.sh "$RUNNER_TEMP/wallpaper-install-test"
           test ! -e "$RUNNER_TEMP/wallpaper-install-test/metadata.desktop"
-          test ! -e "$RUNNER_TEMP/wallpaper-install-test-kde"
-          test ! -e "$RUNNER_TEMP/dlinesos-old-test"
           test ! -e "$RUNNER_TEMP/wallpaper-install-test/catalog.json"
-          diff -r src-wallpapers "$RUNNER_TEMP/wallpaper-install-test"
+          source_images=$(find src-wallpapers -maxdepth 1 -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' \) \
+            -printf '%f\n' | sed -E 's/\.[Hh][Ee][Ii][Cc]$/.heif/' | sort)
+          installed_images=$(find "$RUNNER_TEMP/wallpaper-install-test" -maxdepth 1 -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heif' \) \
+            -printf '%f\n' | sort)
+          diff -u <(printf '%s\n' "$source_images") <(printf '%s\n' "$installed_images")
           if find "$RUNNER_TEMP/wallpaper-install-test" -type f \
             \( -name '*.json' -o -name '*.desktop' -o -name '*.xml' \) \
             -print -quit | grep -q .; then
-            echo "Installer left metadata in the wallpaper destination."
+            echo "Installer left integration metadata in the wallpaper image directory."
             exit 1
           fi
+          mkdir -p "$RUNNER_TEMP/integration-test/backgrounds/dlinesos"
+          cp -a src-wallpapers/. "$RUNNER_TEMP/integration-test/backgrounds/dlinesos/"
+          for wallpaper in "$RUNNER_TEMP"/integration-test/backgrounds/dlinesos/*.heic; do
+            [ -f "$wallpaper" ] || continue
+            mv "$wallpaper" "${wallpaper%.heic}.heif"
+          done
+          python3 scripts/install_desktop_integrations.py \
+            --wallpaper-dir "$RUNNER_TEMP/integration-test/backgrounds/dlinesos" \
+            --install-path /usr/share/backgrounds/dlinesos \
+            --kde-root "$RUNNER_TEMP/integration-test/wallpapers" \
+            --desktop-data-root "$RUNNER_TEMP/integration-test"
+          python3 scripts/install_desktop_integrations.py \
+            --wallpaper-dir "$RUNNER_TEMP/integration-test/backgrounds/dlinesos" \
+            --install-path /usr/share/backgrounds/dlinesos \
+            --kde-root "$RUNNER_TEMP/integration-test/wallpapers" \
+            --desktop-data-root "$RUNNER_TEMP/integration-test" \
+            --check
 
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y dpkg-dev rpm createrepo-c
@@ -60,10 +72,19 @@ jobs:
         run: |
           # 1. Create the temporary package structure
           mkdir -p build_pkg/DEBIAN
-          mkdir -p build_pkg/usr/share/wallpapers/dlinesos
+          mkdir -p build_pkg/usr/share/backgrounds/dlinesos
 
           # 2. Copy the wallpaper files
-          cp -a src-wallpapers/. build_pkg/usr/share/wallpapers/dlinesos/
+          cp -a src-wallpapers/. build_pkg/usr/share/backgrounds/dlinesos/
+          for wallpaper in build_pkg/usr/share/backgrounds/dlinesos/*.heic; do
+            [ -f "$wallpaper" ] || continue
+            mv "$wallpaper" "${wallpaper%.heic}.heif"
+          done
+          python3 scripts/install_desktop_integrations.py \
+            --wallpaper-dir "$PWD/build_pkg/usr/share/backgrounds/dlinesos" \
+            --install-path /usr/share/backgrounds/dlinesos \
+            --kde-root "$PWD/build_pkg/usr/share/wallpapers" \
+            --desktop-data-root "$PWD/build_pkg/usr/share"
 
           # 3. Write the required Debian control file
           cat <<EOF > build_pkg/DEBIAN/control
@@ -90,18 +111,17 @@ jobs:
           gzip -k -f Packages
           cd ..
 
-          if dpkg-deb --contents public/pool/main/dlinesos-wallpapers.deb \
-            | grep -E '\.(json|desktop|xml)$'; then
-            echo "Debian package unexpectedly contains wallpaper metadata."
-            exit 1
-          fi
+          dpkg-deb --contents public/pool/main/dlinesos-wallpapers.deb \
+            | grep -F 'usr/share/gnome-background-properties/dlinesos-wallpapers.xml' >/dev/null
+          dpkg-deb --contents public/pool/main/dlinesos-wallpapers.deb \
+            | grep -F 'usr/share/wallpapers/dlinesos-' >/dev/null
           source_images=$(find src-wallpapers -maxdepth 1 -type f \
-            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' \) \
-            -printf '%f\n' | sort)
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.heif' \) \
+            -printf '%f\n' | sed -E 's/\.[Hh][Ee][Ii][Cc]$/.heif/' | sort)
           package_images=$(dpkg-deb --fsys-tarfile public/pool/main/dlinesos-wallpapers.deb \
             | tar -tf - \
-            | sed -n 's#^\./usr/share/wallpapers/dlinesos/##p' \
-            | grep -Ei '\.(jpg|jpeg|png|heic)$' \
+            | sed -n 's#^\./usr/share/backgrounds/dlinesos/##p' \
+            | grep -Ei '\.(jpg|jpeg|png|heif)$' \
             | sort)
           diff -u <(printf '%s\n' "$source_images") <(printf '%s\n' "$package_images")
           test -s public/Packages.gz
@@ -113,7 +133,7 @@ jobs:
         run: |
           mkdir -p "$HOME/rpmbuild"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
           tar -czf "$HOME/rpmbuild/SOURCES/dlinesos-wallpapers-1.0.tar.gz" \
-            --transform='s,^,dlinesos-wallpapers-1.0/,' LICENSE src-wallpapers
+            --transform='s,^,dlinesos-wallpapers-1.0/,' LICENSE src-wallpapers scripts/install_desktop_integrations.py
           rpmbuild -bb \
             --define "_topdir $HOME/rpmbuild" \
             --define "release_number $GITHUB_RUN_NUMBER" \
@@ -122,12 +142,12 @@ jobs:
           mkdir -p public/fedora
           find "$HOME/rpmbuild/RPMS" -name '*.rpm' -exec cp {} public/fedora/ \;
           createrepo_c public/fedora
-          if rpm -qlp public/fedora/*.rpm | grep -E '\.(json|desktop|xml)$'; then
-            echo "RPM package unexpectedly contains wallpaper metadata."
-            exit 1
-          fi
           fedora_rpm=$(printf '%s\n' public/fedora/dlinesos-wallpapers-*.rpm)
           test -f "$fedora_rpm"
+          rpm -qlp "$fedora_rpm" \
+            | grep -Fx '/usr/share/gnome-background-properties/dlinesos-wallpapers.xml' >/dev/null
+          rpm -qlp "$fedora_rpm" \
+            | grep -E '^/usr/share/wallpapers/dlinesos-[^/]+/metadata.json$' >/dev/null
           rpm -qlp "$fedora_rpm" \
             | grep -Fx '/usr/share/backgrounds/dlinesos/BurnedLend.heif' >/dev/null
           if rpm -qlp "$fedora_rpm" | grep -E '\.heic$'; then
@@ -135,7 +155,7 @@ jobs:
             exit 1
           fi
           source_image_count=$(find src-wallpapers -maxdepth 1 -type f \
-            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' \) \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.heif' \) \
             | wc -l)
           package_image_count=$(rpm -qlp "$fedora_rpm" \
             | awk '/^\/usr\/share\/backgrounds\/dlinesos\/[^/]+\.(jpg|jpeg|png|heif)$/ { count++ } END { print count+0 }')
