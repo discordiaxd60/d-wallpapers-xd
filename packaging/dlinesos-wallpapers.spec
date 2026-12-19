@@ -22,7 +22,10 @@ for wallpaper in %{buildroot}%{_datadir}/backgrounds/dlinesos/*.heic; do
   [ -f "$wallpaper" ] || continue
   mv "$wallpaper" "${wallpaper%.heic}.heif"
 done
+mkdir -p %{buildroot}%{_datadir}/wallpapers
+ln -s ../backgrounds/dlinesos %{buildroot}%{_datadir}/wallpapers/dlinesos
 
 %files
 %license LICENSE
 %{_datadir}/backgrounds/dlinesos/
+%{_datadir}/wallpapers/dlinesos

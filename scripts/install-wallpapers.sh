@@ -55,7 +55,7 @@ if [ "$destination" = /usr/share/backgrounds/dlinesos ]; then
     remove_generated_packages /usr/share/wallpapers
     legacy_package_root=/usr/share/wallpapers/dlinesos-kde
     remove_generated_packages "$legacy_package_root"
-rmdir "$legacy_package_root" 2>/dev/null || :
+    rmdir "$legacy_package_root" 2>/dev/null || :
 
     for legacy_catalog in \
         /usr/share/gnome-background-properties/dlinesos-wallpapers.xml \
@@ -69,5 +69,19 @@ rmdir "$legacy_package_root" 2>/dev/null || :
             rm "$legacy_catalog"
         fi
     done
+
+    kde_shortcut=/usr/share/wallpapers/dlinesos
+    install -d /usr/share/wallpapers
+    if [ -L "$kde_shortcut" ]; then
+        if [ "$(readlink "$kde_shortcut")" != ../backgrounds/dlinesos ]; then
+            printf 'Refusing to replace unrelated KDE wallpaper link at %s\n' "$kde_shortcut" >&2
+            exit 1
+        fi
+    elif [ -e "$kde_shortcut" ]; then
+        printf 'Cannot create KDE wallpaper shortcut; this path already exists: %s\n' "$kde_shortcut" >&2
+        exit 1
+    else
+        ln -s ../backgrounds/dlinesos "$kde_shortcut"
+    fi
 fi
 printf 'Installed wallpapers to %s\n' "$destination"
