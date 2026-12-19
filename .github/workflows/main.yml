@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -95,6 +95,15 @@ jobs:
             echo "Debian package unexpectedly contains wallpaper metadata."
             exit 1
           fi
+          source_images=$(find src-wallpapers -maxdepth 1 -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' \) \
+            -printf '%f\n' | sort)
+          package_images=$(dpkg-deb --fsys-tarfile public/pool/main/dlinesos-wallpapers.deb \
+            | tar -tf - \
+            | sed -n 's#^\./usr/share/wallpapers/dlinesos/##p' \
+            | grep -Ei '\.(jpg|jpeg|png|heic)$' \
+            | sort)
+          diff -u <(printf '%s\n' "$source_images") <(printf '%s\n' "$package_images")
           test -s public/Packages.gz
 
           ls -la public/
