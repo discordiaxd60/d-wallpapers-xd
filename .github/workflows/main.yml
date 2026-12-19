@@ -63,6 +63,8 @@ jobs:
             [ -f "$wallpaper" ] || continue
             mv "$wallpaper" "${wallpaper%.heic}.heif"
           done
+          mkdir -p build_pkg/usr/share/wallpapers
+          ln -s ../backgrounds/dlinesos build_pkg/usr/share/wallpapers/dlinesos
           # 3. Write the required Debian control file
           cat <<EOF > build_pkg/DEBIAN/control
           Package: dlinesos-wallpapers
@@ -93,6 +95,8 @@ jobs:
             echo "Debian package unexpectedly contains wallpaper metadata."
             exit 1
           fi
+          dpkg-deb --contents public/pool/main/dlinesos-wallpapers.deb \
+            | grep -F 'usr/share/wallpapers/dlinesos -> ../backgrounds/dlinesos' >/dev/null
           source_images=$(find src-wallpapers -maxdepth 1 -type f \
             \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.heic' -o -iname '*.heif' \) \
             -printf '%f\n' | sed -E 's/\.[Hh][Ee][Ii][Cc]$/.heif/' | sort)
@@ -126,6 +130,8 @@ jobs:
             echo "RPM package unexpectedly contains wallpaper metadata."
             exit 1
           fi
+          rpm -qlp "$fedora_rpm" \
+            | grep -Fx '/usr/share/wallpapers/dlinesos' >/dev/null
           rpm -qlp "$fedora_rpm" \
             | grep -Fx '/usr/share/backgrounds/dlinesos/BurnedLend.heif' >/dev/null
           if rpm -qlp "$fedora_rpm" | grep -E '\.heic$'; then

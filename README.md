@@ -23,7 +23,7 @@ Install the wallpaper package:
 sudo dnf install dlinesos-wallpapers
 ```
 
-The package installs all images together under `/usr/share/backgrounds/dlinesos`. COSMIC scans that directory; in KDE Plasma and other desktops, add or browse to the folder in wallpaper settings. The HEIC wallpaper is installed with a `.heif` extension for image pickers that support HEIF. No wallpaper catalogs or per-image metadata are installed.
+The package stores all images together under `/usr/share/backgrounds/dlinesos` and places a `/usr/share/wallpapers/dlinesos` symlink there for KDE Plasma. The symlink points to the same files, so they are not duplicated. COSMIC scans the backgrounds directory. The HEIC wallpaper is installed with a `.heif` extension for image pickers that support HEIF. No wallpaper catalogs or per-image metadata are installed.
 
 To receive future collection updates:
 
@@ -84,7 +84,7 @@ sudo zypper refresh
 sudo zypper install dlinesos-wallpapers
 ```
 
-The package installs all images under `/usr/share/backgrounds/dlinesos`. Browse to that folder in your desktop's wallpaper settings.
+The package stores all images under `/usr/share/backgrounds/dlinesos` and links `/usr/share/wallpapers/dlinesos` to it for KDE Plasma. Other desktops can browse the backgrounds folder directly.
 
 ### Other distributions (Untested yet)
 

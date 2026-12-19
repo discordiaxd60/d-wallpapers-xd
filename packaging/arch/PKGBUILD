@@ -22,6 +22,8 @@ package() {
     [ -f "$wallpaper" ] || continue
     mv "$wallpaper" "${wallpaper%.heic}.heif"
   done
+  install -d "$pkgdir/usr/share/wallpapers"
+  ln -s ../backgrounds/dlinesos "$pkgdir/usr/share/wallpapers/dlinesos"
   install -Dm644 "$source_dir/LICENSE" \
     "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
