@@ -23,7 +23,7 @@ Install the wallpaper package:
 sudo dnf install dlinesos-wallpapers
 ```
 
-The package installs images together under `/usr/share/backgrounds/dlinesos`, which COSMIC includes in its wallpaper browser. The HEIC wallpaper is installed with a `.heif` extension so it appears in COSMIC's image picker.
+The package installs images together under `/usr/share/backgrounds/dlinesos`, which COSMIC includes in its wallpaper browser. It also registers the collection with KDE Plasma, GNOME, Cinnamon, and MATE, using small generated picker catalogs that point to the same image files. The HEIC wallpaper is installed with a `.heif` extension so it appears in image pickers that support HEIF.
 
 To receive future collection updates:
 
@@ -49,7 +49,7 @@ sudo apt update
 sudo apt install dlinesos-wallpapers
 ```
 
-The images are installed under `/usr/share/wallpapers/dlinesos`. To receive future collection updates:
+The images are installed under `/usr/share/backgrounds/dlinesos`. To receive future collection updates:
 
 ```sh
 sudo apt update
@@ -84,7 +84,7 @@ sudo zypper refresh
 sudo zypper install dlinesos-wallpapers
 ```
 
-On COSMIC, select `/usr/share/backgrounds/dlinesos` in the folder picker to view these images.
+The package installs images under `/usr/share/backgrounds/dlinesos` and registers them with KDE Plasma, GNOME, Cinnamon, and MATE.
 
 ### Other distributions (Untested yet)
 
@@ -96,19 +96,13 @@ cd d-wallpapers-xd
 sudo sh scripts/install-wallpapers.sh
 ```
 
-For COSMIC, install into its system wallpaper directory instead:
-
-```sh
-sudo sh scripts/install-wallpapers.sh /usr/share/backgrounds/dlinesos
-```
-
 To install just for your user, pass a destination under your home directory instead:
 
 ```sh
 sh scripts/install-wallpapers.sh "$HOME/.local/share/wallpapers/dlinesos"
 ```
 
-The images are plain files and can be selected from your desktop environment's wallpaper settings. User-local and custom-destination installs should be selected manually.
+The default system installer uses Python 3 to generate the minimal picker registrations. System installs register automatically with KDE Plasma, GNOME, Cinnamon, and MATE; COSMIC scans the shared image directory. Other desktop environments, and user-local or custom-destination installs, can select the image folder manually.
 
 ## Wallpaper collection
 

@@ -3,7 +3,7 @@ set -eu
 
 script_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 source_dir="$script_dir/../src-wallpapers"
-destination=${1:-/usr/share/wallpapers/dlinesos}
+destination=${1:-/usr/share/backgrounds/dlinesos}
 
 if [ ! -d "$source_dir" ]; then
     printf 'Wallpaper files were not found relative to this script.\n' >&2
@@ -12,6 +12,10 @@ fi
 
 install -d "$destination"
 cp -a "$source_dir/." "$destination/"
+for wallpaper in "$destination"/*.heic; do
+    [ -f "$wallpaper" ] || continue
+    mv "$wallpaper" "${wallpaper%.heic}.heif"
+done
 
 legacy_metadata="$destination/metadata.desktop"
 if [ -f "$legacy_metadata" ]; then
@@ -31,11 +35,9 @@ if [ -f "$legacy_catalog" ] &&
     rm "$legacy_catalog"
 fi
 
-remove_generated_packages() {
-    package_root=$1
-    [ -d "$package_root" ] && [ ! -L "$package_root" ] || return 0
-
-    for package_dir in "$package_root"/dlinesos-*; do
+legacy_package_root="/usr/share/wallpapers/dlinesos-kde"
+if [ -d "$legacy_package_root" ] && [ ! -L "$legacy_package_root" ]; then
+    for package_dir in "$legacy_package_root"/dlinesos-*; do
         [ -d "$package_dir" ] && [ ! -L "$package_dir" ] || continue
         package_name=${package_dir##*/}
         package_metadata="$package_dir/metadata.json"
@@ -45,24 +47,14 @@ remove_generated_packages() {
             rm -r "$package_dir"
         fi
     done
-}
-
-remove_generated_packages "$(dirname "$destination")"
-legacy_package_root="$destination-kde"
-remove_generated_packages "$legacy_package_root"
+fi
 rmdir "$legacy_package_root" 2>/dev/null || :
 
-if [ "$destination" = /usr/share/wallpapers/dlinesos ]; then
-    for legacy_catalog in \
-        /usr/share/gnome-background-properties/dlinesos-wallpapers.xml \
-        /usr/share/mate-background-properties/dlinesos-wallpapers.xml \
-        /usr/share/cinnamon-background-properties/wallpapers-dlinesos.xml
-    do
-        if [ -f "$legacy_catalog" ] &&
-            grep -Fq '<wallpapers>' "$legacy_catalog" &&
-            grep -Fq '/usr/share/wallpapers/dlinesos/' "$legacy_catalog"; then
-            rm "$legacy_catalog"
-        fi
-    done
+if [ "$destination" = /usr/share/backgrounds/dlinesos ]; then
+    python3 "$script_dir/install_desktop_integrations.py" \
+        --wallpaper-dir "$destination" \
+        --install-path "$destination" \
+        --kde-root /usr/share/wallpapers \
+        --desktop-data-root /usr/share
 fi
 printf 'Installed wallpapers to %s\n' "$destination"

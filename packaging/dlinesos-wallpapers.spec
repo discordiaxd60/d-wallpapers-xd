@@ -22,7 +22,16 @@ for wallpaper in %{buildroot}%{_datadir}/backgrounds/dlinesos/*.heic; do
   [ -f "$wallpaper" ] || continue
   mv "$wallpaper" "${wallpaper%.heic}.heif"
 done
+python3 scripts/install_desktop_integrations.py \
+  --wallpaper-dir %{buildroot}%{_datadir}/backgrounds/dlinesos \
+  --install-path %{_datadir}/backgrounds/dlinesos \
+  --kde-root %{buildroot}%{_datadir}/wallpapers \
+  --desktop-data-root %{buildroot}%{_datadir}
 
 %files
 %license LICENSE
 %{_datadir}/backgrounds/dlinesos/
+%{_datadir}/wallpapers/dlinesos-*/
+%{_datadir}/gnome-background-properties/dlinesos-wallpapers.xml
+%{_datadir}/cinnamon-background-properties/wallpapers-dlinesos.xml
+%{_datadir}/mate-background-properties/dlinesos-wallpapers.xml
