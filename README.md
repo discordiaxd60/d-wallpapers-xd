@@ -23,7 +23,7 @@ Install the wallpaper package:
 sudo dnf install dlinesos-wallpapers
 ```
 
-The package installs images together under `/usr/share/backgrounds/dlinesos`, which COSMIC includes in its wallpaper browser. It also registers the collection with KDE Plasma, GNOME, Cinnamon, and MATE, using small generated picker catalogs that point to the same image files. The HEIC wallpaper is installed with a `.heif` extension so it appears in image pickers that support HEIF.
+The package installs all images together under `/usr/share/backgrounds/dlinesos`. COSMIC scans that directory; in KDE Plasma and other desktops, add or browse to the folder in wallpaper settings. The HEIC wallpaper is installed with a `.heif` extension for image pickers that support HEIF. No wallpaper catalogs or per-image metadata are installed.
 
 To receive future collection updates:
 
@@ -84,7 +84,7 @@ sudo zypper refresh
 sudo zypper install dlinesos-wallpapers
 ```
 
-The package installs images under `/usr/share/backgrounds/dlinesos` and registers them with KDE Plasma, GNOME, Cinnamon, and MATE.
+The package installs all images under `/usr/share/backgrounds/dlinesos`. Browse to that folder in your desktop's wallpaper settings.
 
 ### Other distributions (Untested yet)
 
@@ -102,7 +102,7 @@ To install just for your user, pass a destination under your home directory inst
 sh scripts/install-wallpapers.sh "$HOME/.local/share/wallpapers/dlinesos"
 ```
 
-The default system installer uses Python 3 to generate the minimal picker registrations. System installs register automatically with KDE Plasma, GNOME, Cinnamon, and MATE; COSMIC scans the shared image directory. Other desktop environments, and user-local or custom-destination installs, can select the image folder manually.
+System installs place all images in `/usr/share/backgrounds/dlinesos`; select that folder in your desktop's wallpaper settings. User-local or custom-destination installs can be selected manually as well.
 
 ## Wallpaper collection
 

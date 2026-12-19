@@ -23,7 +23,7 @@ if [ -f "$legacy_metadata" ]; then
         tr -d '\r' < "$legacy_metadata" | grep -Fqx 'X-KDE-PluginInfo-Name=dlinesos'; then
         rm "$legacy_metadata"
     else
-        printf 'Cannot register KDE wallpapers: unexpected metadata file at %s\n' "$legacy_metadata" >&2
+        printf 'Cannot remove unrecognized legacy metadata at %s\n' "$legacy_metadata" >&2
         exit 1
     fi
 fi
@@ -35,9 +35,11 @@ if [ -f "$legacy_catalog" ] &&
     rm "$legacy_catalog"
 fi
 
-legacy_package_root="/usr/share/wallpapers/dlinesos-kde"
-if [ -d "$legacy_package_root" ] && [ ! -L "$legacy_package_root" ]; then
-    for package_dir in "$legacy_package_root"/dlinesos-*; do
+remove_generated_packages() {
+    package_root=$1
+    [ -d "$package_root" ] && [ ! -L "$package_root" ] || return 0
+
+    for package_dir in "$package_root"/dlinesos-*; do
         [ -d "$package_dir" ] && [ ! -L "$package_dir" ] || continue
         package_name=${package_dir##*/}
         package_metadata="$package_dir/metadata.json"
@@ -47,14 +49,25 @@ if [ -d "$legacy_package_root" ] && [ ! -L "$legacy_package_root" ]; then
             rm -r "$package_dir"
         fi
     done
-fi
-rmdir "$legacy_package_root" 2>/dev/null || :
+}
 
 if [ "$destination" = /usr/share/backgrounds/dlinesos ]; then
-    python3 "$script_dir/install_desktop_integrations.py" \
-        --wallpaper-dir "$destination" \
-        --install-path "$destination" \
-        --kde-root /usr/share/wallpapers \
-        --desktop-data-root /usr/share
+    remove_generated_packages /usr/share/wallpapers
+    legacy_package_root=/usr/share/wallpapers/dlinesos-kde
+    remove_generated_packages "$legacy_package_root"
+rmdir "$legacy_package_root" 2>/dev/null || :
+
+    for legacy_catalog in \
+        /usr/share/gnome-background-properties/dlinesos-wallpapers.xml \
+        /usr/share/mate-background-properties/dlinesos-wallpapers.xml \
+        /usr/share/cinnamon-background-properties/wallpapers-dlinesos.xml
+    do
+        if [ -f "$legacy_catalog" ] &&
+            grep -Fq '<wallpapers>' "$legacy_catalog" &&
+            { grep -Fq '/usr/share/backgrounds/dlinesos/' "$legacy_catalog" ||
+                grep -Fq '/usr/share/wallpapers/dlinesos/' "$legacy_catalog"; }; then
+            rm "$legacy_catalog"
+        fi
+    done
 fi
 printf 'Installed wallpapers to %s\n' "$destination"
